@@ -1,159 +1,156 @@
-# RetailHub Employee Preferences
+# RetailHub - Customer Portal
 
-A user preferences page for a retail employee portal built with **Webix UI Framework** and **Django REST API**.
+A user preferences management portal for retail customers built with Django REST Framework and Webix UI.
 
-## 🛒 Overview
+## Features
 
-This application allows retail store employees to customize their portal experience through four preference categories:
+- **Account Settings** - Manage personal information, shopping preferences, and delivery options
+- **Notification Settings** - Configure email and push notification preferences
+- **Theme Settings** - Customize appearance with multiple themes, fonts, and layout options
+- **JWT Authentication** - Secure login/registration with token-based auth
 
-- **Account Settings**: Username, email, password, store location
-- **Notification Settings**: Email/push notifications, inventory alerts, shift reminders
-- **Theme Settings**: Color scheme, font size, layout density
-- **Privacy Settings**: Profile visibility, online status, data sharing
+## Tech Stack
 
-## 🚀 Quick Start
+**Backend**
+
+- Python 3.9+
+- Django 4.2
+- Django REST Framework
+- SimpleJWT for authentication
+- SQLite (development) / PostgreSQL (production)
+
+**Frontend**
+
+- Webix UI Framework
+- Vanilla JavaScript
+- CSS3 with CSS Variables for theming
+
+## Project Structure
+
+```
+├── backend/
+│   ├── accounts/          # User, preferences, notifications, theme models
+│   ├── retailhub/         # Django project settings
+│   ├── manage.py
+│   └── requirements.txt
+├── frontend/
+│   ├── css/               # Global styles
+│   ├── js/
+│   │   ├── components/    # UI components (header, sidebar, account, etc.)
+│   │   ├── services/      # API service
+│   │   └── app.js         # Main application
+│   └── index.html
+├── .env.example           # Backend environment variables template
+├── .gitignore
+└── README.md
+```
+
+## Getting Started
 
 ### Prerequisites
-- Python 3.8+
-- Modern web browser
+
+- Python 3.9 or higher
+- pip (Python package manager)
 
 ### Backend Setup
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
-```
+1. Navigate to the backend directory:
+
+   ```bash
+   cd backend
+   ```
+
+2. Create and activate a virtual environment:
+
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Create a `.env` file in the project root (copy from `.env.example`):
+
+   ```bash
+   cp ../.env.example ../.env
+   ```
+
+5. Run migrations:
+
+   ```bash
+   python manage.py migrate
+   ```
+
+6. Start the development server:
+   ```bash
+   python manage.py runserver
+   ```
 
 The API will be available at `http://localhost:8000/api/`
 
 ### Frontend Setup
 
-Simply open `frontend/index.html` in a browser, or serve it:
+1. Navigate to the frontend directory:
 
-```bash
-cd frontend
-python -m http.server 3000
-```
+   ```bash
+   cd frontend
+   ```
 
-Then visit `http://localhost:3000`
+2. Create the config file:
 
-## 📁 Project Structure
+   ```bash
+   cp js/config.example.js js/config.js
+   ```
 
-```
-jahanai/
-├── backend/
-│   ├── retailhub/          # Django project settings
-│   ├── preferences/        # Preferences app (models, views, tests)
-│   ├── requirements.txt
-│   └── manage.py
-├── frontend/
-│   ├── index.html          # Main entry point
-│   ├── css/styles.css      # Custom styles
-│   ├── js/
-│   │   ├── api.js          # API service
-│   │   ├── app.js          # Main application
-│   │   └── components/     # UI components
-│   └── tests/              # Frontend tests
-└── README.md
-```
+3. Open the `frontend` folder in your preferred web server:
 
-## ✨ Features
+   - VS Code Live Server extension
+   - Python: `python -m http.server 5500`
+   - Any static file server
 
-### Responsive Design
-- Desktop, tablet, and mobile layouts
-- Collapsible sidebar on mobile
-- Touch-friendly controls
+4. Open `http://localhost:5500` in your browser
 
-### Validation
-- Client-side validation with Webix rules
-- Server-side validation with Django serializers
-- Real-time feedback on form fields
+## API Endpoints
 
-### Accessibility
-- ARIA labels and roles
-- Keyboard navigation (Tab, Arrow keys, Ctrl+S)
-- Screen reader announcements
-- Skip-to-content link
-- Sufficient color contrast
+| Method  | Endpoint                   | Description                |
+| ------- | -------------------------- | -------------------------- |
+| POST    | `/api/auth/login/`         | User login                 |
+| POST    | `/api/auth/register/`      | User registration          |
+| POST    | `/api/auth/refresh/`       | Refresh JWT token          |
+| GET/PUT | `/api/user/profile/`       | User profile & preferences |
+| GET/PUT | `/api/user/notifications/` | Notification settings      |
+| GET/PUT | `/api/user/theme/`         | Theme settings             |
 
-### Retail Context
-- Store location selection
-- Low stock alerts
-- Shift reminders
-- Sales target notifications
+## Configuration
 
-## 🧪 Testing
+### Backend Environment Variables (.env)
 
-### Backend Tests
-```bash
-cd backend
-python manage.py test
-```
+| Variable                          | Description            | Default                        |
+| --------------------------------- | ---------------------- | ------------------------------ |
+| `DJANGO_SECRET_KEY`               | Django secret key      | Dev key (change in production) |
+| `DJANGO_DEBUG`                    | Debug mode             | `True`                         |
+| `DJANGO_ALLOWED_HOSTS`            | Allowed hosts          | `localhost,127.0.0.1`          |
+| `CORS_ALLOWED_ORIGINS`            | CORS origins           | `http://localhost:5500`        |
+| `JWT_ACCESS_TOKEN_LIFETIME_HOURS` | Access token lifetime  | `1`                            |
+| `JWT_REFRESH_TOKEN_LIFETIME_DAYS` | Refresh token lifetime | `7`                            |
 
-### Frontend Tests
-Open `frontend/tests/test-runner.html` in a browser.
+### Frontend Configuration (js/config.js)
 
-## 🔌 API Endpoints
+| Variable       | Description     | Default                     |
+| -------------- | --------------- | --------------------------- |
+| `API_BASE_URL` | Backend API URL | `http://localhost:8000/api` |
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/preferences/` | Get user preferences |
-| PUT | `/api/preferences/` | Update preferences |
-| POST | `/api/change-password/` | Change password |
+## Available Themes
 
-## 🎨 Theme Options
+- **Light** - Default light theme
+- **Dark** - Dark mode
+- **Ocean** - Blue-tinted light theme
+- **Midnight** - Deep dark theme
 
-- **Light**: Clean, bright interface
-- **Dark**: Reduced eye strain
-- **Retail Blue**: Brand-colored theme
+## License
 
-## 📱 Responsive Breakpoints
-
-- Desktop: > 768px (full sidebar)
-- Mobile: ≤ 768px (icon-only sidebar)
-
-## 🔐 Privacy Features
-
-- Profile visibility controls
-- Online status toggle
-- Data sharing opt-in
-- Data download (GDPR compliance)
-- Account deletion option
-
-## 🛠️ Technologies
-
-- **Frontend**: Webix UI Framework, Vanilla JavaScript
-- **Backend**: Django, Django REST Framework
-- **Database**: SQLite (development)
-- **Styling**: Custom CSS with CSS Variables
-
-## 📝 Discussion Points
-
-### User Acceptance
-- A/B testing for UI variations
-- User feedback surveys
-- Analytics on feature usage
-- Beta testing with select employees
-
-### Backend Integration
-- JWT authentication
-- User model integration
-- Database migrations
-- API rate limiting
-
-### Deployment
-- Docker containerization
-- CI/CD pipeline (GitHub Actions)
-- Environment configuration
-- CDN for static assets
-
-### Testing Strategy
-- Unit tests (Django TestCase, Jest)
-- Integration tests (API endpoints)
-- E2E tests (Cypress/Playwright)
-- Accessibility audits (axe-core)
-
+MIT

@@ -1,258 +1,360 @@
-/**
- * RetailHub Employee Preferences
- * Main Application Entry Point
- */
+webix.ready(async function () {
+  webix.ui.aria = true;
 
-// Store current preferences globally
-let currentPreferences = {};
+  if (ApiService.isAuthenticated()) {
+    await initializeTheme();
+    showMainApp();
+  } else {
+    showLoginPage();
+  }
+});
 
-/**
- * Initialize the application
- */
-async function initApp() {
-    // Load preferences from API
-    currentPreferences = await ApiService.getPreferences();
-    
-    // Build the main UI
-    webix.ui({
-        id: 'mainApp',
-        rows: [
-            // Header
-            getHeader(),
-            // Main Content
-            {
-                cols: [
-                    // Sidebar Navigation
-                    getSidebar(),
-                    // Content Area
-                    getContentArea()
-                ]
-            }
-        ]
-    });
+function showLoginPage() {
+  const root = $$("app-root");
+  if (root) {
+    root.destructor();
+  }
 
-    // Setup keyboard navigation
-    setupKeyboardNav();
-    
-    // Setup responsive behavior
-    setupResponsive();
-    
-    // Show initial category
-    showCategory('account');
-}
-
-/**
- * Header Component
- */
-function getHeader() {
-    return {
-        view: 'toolbar',
-        css: 'app-header',
-        height: 60,
+  webix.ui({
+    id: "app-root",
+    css: "auth-page",
+    rows: [
+      {},
+      {
         cols: [
-            {
-                template: '<h1><span class="logo">🛒</span> <span>RetailHub Preferences</span></h1>',
-                borderless: true,
-                width: 280
+          {},
+          {
+            view: "form",
+            id: "login-form",
+            css: "auth-form",
+            width: 400,
+            elementsConfig: {
+              labelPosition: "top",
             },
-            {},
-            {
-                template: '<div class="user-badge" role="status" aria-live="polite">👤 ' + (currentPreferences.display_name || 'Employee') + '</div>',
+            elements: [
+              {
+                template:
+                  "<h2 class='auth-title'>Welcome Back</h2><p class='auth-subtitle'>Sign in to your RetailHub account</p>",
+                height: 80,
                 borderless: true,
-                width: 200
-            }
-        ]
-    };
-}
-
-/**
- * Sidebar Navigation
- */
-function getSidebar() {
-    return {
-        id: 'sidebar',
-        view: 'list',
-        width: 220,
-        css: 'category-sidebar',
-        select: true,
-        scroll: false,
-        data: [
-            { id: 'account', value: '👤 Account Settings', icon: 'user' },
-            { id: 'notifications', value: '🔔 Notifications', icon: 'bell' },
-            { id: 'theme', value: '🎨 Theme', icon: 'paint-brush' },
-            { id: 'privacy', value: '🔒 Privacy', icon: 'lock' }
+              },
+              {
+                view: "text",
+                name: "email",
+                label: "Email Address",
+                placeholder: "Enter your email",
+                required: true,
+                validate: webix.rules.isEmail,
+                invalidMessage: "Enter a valid email",
+              },
+              {
+                view: "text",
+                type: "password",
+                name: "password",
+                label: "Password",
+                placeholder: "Enter your password",
+                required: true,
+                invalidMessage: "Password is required",
+              },
+              {
+                view: "button",
+                value: "Sign In",
+                css: "webix_primary",
+                height: 45,
+                click: handleLogin,
+              },
+              {
+                template:
+                  "<div class='auth-link'>Don't have an account? <a href='javascript:showRegisterPage()'>Register</a></div>",
+                height: 40,
+                borderless: true,
+              },
+            ],
+          },
+          {},
         ],
-        template: function(obj) {
-            return '<div class="category-item" role="menuitem" tabindex="0">' + obj.value + '</div>';
-        },
-        on: {
-            onAfterSelect: function(id) {
-                showCategory(id);
-            }
-        },
-        ready: function() {
-            this.select('account');
-        }
-    };
+      },
+      {},
+    ],
+  });
 }
 
-/**
- * Main Content Area
- */
-function getContentArea() {
-    return {
-        id: 'content-area',
-        view: 'scrollview',
-        scroll: 'y',
-        body: {
-            id: 'content-body',
+function showRegisterPage() {
+  const root = $$("app-root");
+  if (root) {
+    root.destructor();
+  }
+
+  webix.ui({
+    id: "app-root",
+    css: "auth-page",
+    rows: [
+      {},
+      {
+        cols: [
+          {},
+          {
+            view: "form",
+            id: "register-form",
+            css: "auth-form",
+            width: 400,
+            elementsConfig: {
+              labelPosition: "top",
+            },
+            elements: [
+              {
+                template:
+                  "<h2 class='auth-title'>Create Account</h2><p class='auth-subtitle'>Join RetailHub today</p>",
+                height: 80,
+                borderless: true,
+              },
+              {
+                cols: [
+                  {
+                    view: "text",
+                    name: "first_name",
+                    label: "First Name",
+                    placeholder: "John",
+                    required: true,
+                  },
+                  {
+                    view: "text",
+                    name: "last_name",
+                    label: "Last Name",
+                    placeholder: "Doe",
+                    required: true,
+                  },
+                ],
+              },
+              {
+                view: "text",
+                name: "email",
+                label: "Email Address",
+                placeholder: "john.doe@example.com",
+                required: true,
+                validate: webix.rules.isEmail,
+                invalidMessage: "Enter a valid email",
+              },
+              {
+                view: "text",
+                type: "password",
+                name: "password",
+                label: "Password",
+                placeholder: "Minimum 8 characters",
+                required: true,
+                validate: function (value) {
+                  return value && value.length >= 8;
+                },
+                invalidMessage: "Password must be at least 8 characters",
+              },
+              {
+                view: "text",
+                type: "password",
+                name: "confirm_password",
+                label: "Confirm Password",
+                placeholder: "Repeat your password",
+                required: true,
+              },
+              {
+                view: "button",
+                value: "Create Account",
+                css: "webix_primary",
+                height: 45,
+                click: handleRegister,
+              },
+              {
+                template:
+                  "<div class='auth-link'>Already have an account? <a href='javascript:showLoginPage()'>Sign In</a></div>",
+                height: 40,
+                borderless: true,
+              },
+            ],
+          },
+          {},
+        ],
+      },
+      {},
+    ],
+  });
+}
+
+async function handleLogin() {
+  const form = $$("login-form");
+
+  if (!form.validate()) {
+    webix.message({ type: "error", text: "Please fill all required fields" });
+    return;
+  }
+
+  const values = form.getValues();
+
+  try {
+    await ApiService.login(values.email, values.password);
+    webix.message({ type: "success", text: "Login successful!" });
+    showMainApp();
+  } catch (error) {
+    const message = error.detail || "Invalid email or password";
+    webix.message({ type: "error", text: message });
+  }
+}
+
+async function handleRegister() {
+  const form = $$("register-form");
+
+  if (!form.validate()) {
+    webix.message({ type: "error", text: "Please fill all required fields" });
+    return;
+  }
+
+  const values = form.getValues();
+
+  if (values.password !== values.confirm_password) {
+    webix.message({ type: "error", text: "Passwords do not match" });
+    return;
+  }
+
+  try {
+    await ApiService.register({
+      email: values.email,
+      password: values.password,
+      first_name: values.first_name,
+      last_name: values.last_name,
+    });
+
+    webix.message({
+      type: "success",
+      text: "Account created! Please sign in.",
+    });
+    showLoginPage();
+  } catch (error) {
+    const message = error.email?.[0] || error.detail || "Registration failed";
+    webix.message({ type: "error", text: message });
+  }
+}
+
+function showMainApp() {
+  const root = $$("app-root");
+  if (root) {
+    root.destructor();
+  }
+
+  const user = ApiService.getUser();
+  if (user) {
+    HeaderComponent.cols[3].data = {
+      name: `${user.first_name} ${user.last_name}`,
+      role: user.membership_type === "premium" ? "Premium Member" : "Member",
+      avatar: `${user.first_name[0]}${user.last_name[0]}`.toUpperCase(),
+    };
+  }
+
+  webix.ui({
+    id: "app-root",
+    rows: [
+      HeaderComponent,
+      {
+        cols: [
+          SidebarComponent,
+          {
+            id: "main-content",
+            css: "main-content-area",
             rows: [
-                {
-                    template: '<div style="padding: 20px;">Loading...</div>',
-                    borderless: true
-                }
-            ]
-        }
-    };
+              {
+                view: "template",
+                id: "content-title",
+                type: "header",
+                css: "content-header",
+                template: "<h2 class='content-title'>Account Settings</h2>",
+                height: 50,
+              },
+              {
+                id: "content-body",
+                css: "content-body",
+                rows: [
+                  {
+                    template: `<div class="content-placeholder"><p>Loading...</p></div>`,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  webix.event(window, "resize", handleResponsiveSidebar);
+  handleResponsiveSidebar();
 }
 
-/**
- * Show a specific category
- */
-function showCategory(category) {
-    const container = $$('content-body');
-    
-    // Clear existing content
-    const kids = container.getChildViews();
-    kids.forEach(kid => container.removeView(kid));
-    
-    // Get the appropriate view
-    let view;
-    switch(category) {
-        case 'account':
-            view = AccountSettings.getView(currentPreferences);
-            break;
-        case 'notifications':
-            view = NotificationSettings.getView(currentPreferences);
-            break;
-        case 'theme':
-            view = ThemeSettings.getView(currentPreferences);
-            break;
-        case 'privacy':
-            view = PrivacySettings.getView(currentPreferences);
-            break;
-        default:
-            view = { template: 'Unknown category' };
-    }
-    
-    // Wrap in a styled container
-    container.addView({
-        css: 'preference-section',
-        padding: 20,
-        rows: [view]
+function handleResponsiveSidebar() {
+  const sidebar = $$("main-sidebar");
+  if (!sidebar) return;
+
+  const sidebarNode = sidebar.getNode();
+
+  if (window.innerWidth <= 425) {
+    sidebarNode.classList.remove("mobile-visible");
+    hideSidebarOverlay();
+    sidebar.define("width", 0);
+    sidebar.resize();
+  } else if (window.innerWidth < 768) {
+    sidebarNode.classList.remove("mobile-visible");
+    hideSidebarOverlay();
+    sidebar.define("width", 44);
+    sidebar.resize();
+    sidebar.collapse();
+  } else {
+    sidebarNode.classList.remove("mobile-visible");
+    hideSidebarOverlay();
+    sidebar.define("width", 220);
+    sidebar.resize();
+    sidebar.expand();
+  }
+}
+
+function toggleMobileSidebar() {
+  const sidebar = $$("main-sidebar");
+  if (!sidebar) return;
+
+  const sidebarNode = sidebar.getNode();
+  const isVisible = sidebarNode.classList.contains("mobile-visible");
+
+  if (isVisible) {
+    sidebarNode.classList.remove("mobile-visible");
+    hideSidebarOverlay();
+    setTimeout(() => {
+      if (window.innerWidth <= 425) {
+        sidebar.collapse();
+      }
+    }, 300);
+  } else {
+    sidebar.expand();
+    sidebarNode.classList.add("mobile-visible");
+    showSidebarOverlay();
+  }
+}
+
+function showSidebarOverlay() {
+  let overlay = document.querySelector(".sidebar-overlay");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.className = "sidebar-overlay";
+    overlay.addEventListener("click", function () {
+      toggleMobileSidebar();
     });
-    
-    // Announce to screen readers
-    announceToScreenReader('Showing ' + category + ' settings');
+    document.body.appendChild(overlay);
+  }
+  overlay.offsetHeight;
+  overlay.classList.add("active");
 }
 
-/**
- * Setup keyboard navigation
- */
-function setupKeyboardNav() {
-    document.addEventListener('keydown', function(e) {
-        // Ctrl+S to save current form
-        if (e.ctrlKey && e.key === 's') {
-            e.preventDefault();
-            saveCurrentForm();
-        }
-        
-        // Tab navigation for sidebar
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            const sidebar = $$('sidebar');
-            if (document.activeElement.closest('.category-sidebar')) {
-                e.preventDefault();
-                const items = ['account', 'notifications', 'theme', 'privacy'];
-                const current = sidebar.getSelectedId();
-                const idx = items.indexOf(current);
-                const next = e.key === 'ArrowDown' 
-                    ? items[(idx + 1) % items.length]
-                    : items[(idx - 1 + items.length) % items.length];
-                sidebar.select(next);
-            }
-        }
-    });
+function hideSidebarOverlay() {
+  const overlay = document.querySelector(".sidebar-overlay");
+  if (overlay) {
+    overlay.classList.remove("active");
+  }
 }
 
-/**
- * Save the currently visible form
- */
-function saveCurrentForm() {
-    const sidebar = $$('sidebar');
-    const current = sidebar.getSelectedId();
-    
-    switch(current) {
-        case 'account':
-            AccountSettings.save();
-            break;
-        case 'notifications':
-            NotificationSettings.save();
-            break;
-        case 'theme':
-            ThemeSettings.save();
-            break;
-        case 'privacy':
-            PrivacySettings.save();
-            break;
-    }
+function handleLogout() {
+  ApiService.logout();
 }
-
-/**
- * Setup responsive behavior
- */
-function setupResponsive() {
-    function handleResize() {
-        const sidebar = $$('sidebar');
-        const width = window.innerWidth;
-        
-        if (width < 768) {
-            // Mobile: collapse sidebar
-            sidebar.define('width', 60);
-            sidebar.define('template', function(obj) {
-                const icons = { account: '👤', notifications: '🔔', theme: '🎨', privacy: '🔒' };
-                return '<div class="category-item" style="text-align:center;font-size:1.5rem;" title="' + obj.value + '">' + icons[obj.id] + '</div>';
-            });
-        } else {
-            // Desktop: full sidebar
-            sidebar.define('width', 220);
-            sidebar.define('template', function(obj) {
-                return '<div class="category-item" role="menuitem" tabindex="0">' + obj.value + '</div>';
-            });
-        }
-        sidebar.refresh();
-    }
-    
-    window.addEventListener('resize', handleResize);
-    handleResize(); // Initial check
-}
-
-/**
- * Announce message to screen readers
- */
-function announceToScreenReader(message) {
-    let announcer = document.getElementById('sr-announcer');
-    if (!announcer) {
-        announcer = document.createElement('div');
-        announcer.id = 'sr-announcer';
-        announcer.setAttribute('role', 'status');
-        announcer.setAttribute('aria-live', 'polite');
-        announcer.setAttribute('aria-atomic', 'true');
-        announcer.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;';
-        document.body.appendChild(announcer);
-    }
-    announcer.textContent = message;
-}
-
-// Initialize when DOM is ready
-webix.ready(initApp);
-

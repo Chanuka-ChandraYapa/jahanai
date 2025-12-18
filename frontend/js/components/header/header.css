@@ -1,0 +1,69 @@
+.retailhub-header {
+  background: var(--primary) !important;
+}
+
+.retailhub-header .webix_template {
+  background: transparent !important;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.logo-text {
+  font-size: var(--font-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--surface);
+  letter-spacing: 0.5px;
+}
+
+.header-user .user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.header-user .user-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.header-user .user-name {
+  color: var(--surface);
+  font-weight: var(--weight-medium);
+  font-size: var(--font-base);
+}
+
+.header-user .user-role {
+  color: var(--secondary);
+  font-size: var(--font-xs);
+}
+
+.header-user .user-avatar {
+  width: 36px;
+  height: 36px;
+  background: var(--secondary);
+  color: var(--primary);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--weight-semibold);
+  font-size: var(--font-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .header-user .user-details {
+    display: none;
+  }
+
+  .logo-text {
+    font-size: var(--font-md);
+  }
+}

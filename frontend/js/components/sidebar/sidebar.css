@@ -1,0 +1,59 @@
+.webix_sidebar {
+  transition: width 0.25s ease, transform 0.3s ease;
+}
+
+.webix_sidebar .webix_tree_item {
+  transition: padding 0.25s ease;
+}
+
+.webix_sidebar .webix_sidebar_item span {
+  transition: opacity 0.2s ease;
+}
+
+.webix_sidebar_collapsed .webix_sidebar_item span {
+  opacity: 0;
+}
+
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 500;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar-overlay.active {
+  display: block;
+  opacity: 1;
+}
+
+@media (max-width: 425px) {
+  .webix_sidebar {
+    position: fixed !important;
+    top: 56px !important;
+    left: -100% !important;
+    height: calc(100% - 56px) !important;
+    z-index: 1000 !important;
+    width: 250px !important;
+    transition: left 0.3s ease !important;
+    background: var(--primary, rgb(36, 67, 98)) !important;
+  }
+
+  .webix_sidebar.mobile-visible {
+    left: 0 !important;
+  }
+
+  .webix_sidebar.mobile-visible .webix_sidebar_item span {
+    opacity: 1 !important;
+    display: inline !important;
+  }
+
+  .webix_sidebar.mobile-visible .webix_tree_item {
+    padding-left: 16px !important;
+  }
+}

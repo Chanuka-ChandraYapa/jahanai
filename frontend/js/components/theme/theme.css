@@ -1,0 +1,26 @@
+.theme-form .webix_section > .webix_template {
+  font-weight: var(--weight-semibold);
+  color: var(--primary);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.theme-form .webix_el_radio {
+  margin-bottom: 12px;
+}
+
+[data-layout="compact"] .content-body {
+  padding: 12px;
+}
+
+[data-layout="compact"] .webix_el_box {
+  padding: 4px 0;
+}
+
+[data-layout="spacious"] .content-body {
+  padding: 32px;
+}
+
+[data-layout="spacious"] .webix_el_box {
+  padding: 12px 0;
+}

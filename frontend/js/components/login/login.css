@@ -1,0 +1,43 @@
+.auth-page {
+  background: linear-gradient(135deg, var(--primary) 0%, rgb(56, 97, 138) 100%);
+  min-height: 100vh;
+}
+
+.auth-form {
+  background: var(--surface);
+  border-radius: 8px;
+  padding: 30px !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.auth-title {
+  margin: 0 0 5px 0;
+  color: var(--primary);
+  font-size: var(--font-xl);
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.auth-subtitle {
+  margin: 0;
+  color: var(--text);
+  opacity: 0.7;
+  font-size: var(--font-base);
+  text-align: center;
+}
+
+.auth-link {
+  text-align: center;
+  color: var(--text);
+  font-size: var(--font-sm);
+}
+
+.auth-link a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: var(--weight-medium);
+}
+
+.auth-link a:hover {
+  text-decoration: underline;
+}

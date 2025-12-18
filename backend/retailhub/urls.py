@@ -1,6 +1,13 @@
+"""
+URL configuration for RetailHub project.
+"""
+
+from django.contrib import admin
 from django.urls import path, include
+from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
-    path('api/', include('preferences.urls')),
+    path('admin/', admin.site.urls),
+    path('api/', include('accounts.urls')),
 ]
 

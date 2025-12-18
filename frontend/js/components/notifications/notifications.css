@@ -1,0 +1,10 @@
+.notifications-form .webix_section > .webix_template {
+  font-weight: var(--weight-semibold);
+  color: var(--primary);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+
+.notifications-form .webix_el_switch {
+  margin-bottom: 12px;
+}
