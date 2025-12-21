@@ -1,0 +1,16 @@
+{
+    "name": "retailhub-frontend",
+    "version": "1.0.0",
+    "scripts": {
+      "test": "jest"
+    },
+    "devDependencies": {
+      "jest": "^29.7.0",
+      "jest-environment-jsdom": "^29.7.0"
+    },
+    "jest": {
+      "testEnvironment": "jsdom",
+      "setupFilesAfterEnv": ["<rootDir>/jest.setup.js"],
+      "testMatch": ["**/*.test.js"]
+    }
+  }

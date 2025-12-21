@@ -171,4 +171,15 @@ const ApiService = {
       body: JSON.stringify(settingsData),
     });
   },
+
+  getPrivacySettings: async function () {
+    return await this.request("/user/privacy/");
+  },
+
+  updatePrivacySettings: async function (settingsData) {
+    return await this.request("/user/privacy/", {
+      method: "PUT",
+      body: JSON.stringify(settingsData),
+    });
+  },
 };

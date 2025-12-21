@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RetailHub - Customer Portal</title>
 
-    <!-- Google Fonts - Plus Jakarta Sans -->
+    <!-- Google Fonts - Plus Jakarta Sans, Noto Sans Sinhala, Noto Sans Tamil -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -31,6 +31,11 @@
     <link rel="stylesheet" href="css/styles.css" type="text/css" />
 
     <!-- Component Styles -->
+    <link
+      rel="stylesheet"
+      href="js/components/language/language.css"
+      type="text/css"
+    />
     <link
       rel="stylesheet"
       href="js/components/header/header.css"
@@ -66,8 +71,18 @@
       href="js/components/theme/theme.css"
       type="text/css"
     />
+    <link
+      rel="stylesheet"
+      href="js/components/privacy/privacy.css"
+      type="text/css"
+    />
   </head>
   <body>
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="skip-link" aria-label="Skip to main content"
+      >Skip to main content</a
+    >
+
     <!-- Webix JS -->
     <script
       src="https://cdn.webix.com/edge/webix.js"
@@ -79,6 +94,9 @@
 
     <!-- API Service -->
     <script src="js/services/api.js" type="text/javascript"></script>
+
+    <!-- i18n Service -->
+    <script src="js/services/i18n.js" type="text/javascript"></script>
 
     <!-- Component Data (load first) -->
     <script
@@ -109,8 +127,24 @@
       src="js/components/theme/theme.data.js"
       type="text/javascript"
     ></script>
+    <script
+      src="js/components/language/language.data.js"
+      type="text/javascript"
+    ></script>
+    <script
+      src="js/components/privacy/privacy.data.js"
+      type="text/javascript"
+    ></script>
 
     <!-- App Components -->
+    <script
+      src="js/components/button/button.js"
+      type="text/javascript"
+    ></script>
+    <script
+      src="js/components/language/language.js"
+      type="text/javascript"
+    ></script>
     <script
       src="js/components/header/header.js"
       type="text/javascript"
@@ -133,6 +167,10 @@
       type="text/javascript"
     ></script>
     <script src="js/components/theme/theme.js" type="text/javascript"></script>
+    <script
+      src="js/components/privacy/privacy.js"
+      type="text/javascript"
+    ></script>
 
     <!-- Main App -->
     <script src="js/app.js" type="text/javascript"></script>

@@ -9,240 +9,23 @@ webix.ready(async function () {
   }
 });
 
-function showLoginPage() {
-  const root = $$("app-root");
-  if (root) {
-    root.destructor();
-  }
-
-  webix.ui({
-    id: "app-root",
-    css: "auth-page",
-    rows: [
-      {},
-      {
-        cols: [
-          {},
-          {
-            view: "form",
-            id: "login-form",
-            css: "auth-form",
-            width: 400,
-            elementsConfig: {
-              labelPosition: "top",
-            },
-            elements: [
-              {
-                template:
-                  "<h2 class='auth-title'>Welcome Back</h2><p class='auth-subtitle'>Sign in to your RetailHub account</p>",
-                height: 80,
-                borderless: true,
-              },
-              {
-                view: "text",
-                name: "email",
-                label: "Email Address",
-                placeholder: "Enter your email",
-                required: true,
-                validate: webix.rules.isEmail,
-                invalidMessage: "Enter a valid email",
-              },
-              {
-                view: "text",
-                type: "password",
-                name: "password",
-                label: "Password",
-                placeholder: "Enter your password",
-                required: true,
-                invalidMessage: "Password is required",
-              },
-              {
-                view: "button",
-                value: "Sign In",
-                css: "webix_primary",
-                height: 45,
-                click: handleLogin,
-              },
-              {
-                template:
-                  "<div class='auth-link'>Don't have an account? <a href='javascript:showRegisterPage()'>Register</a></div>",
-                height: 40,
-                borderless: true,
-              },
-            ],
-          },
-          {},
-        ],
-      },
-      {},
-    ],
-  });
-}
-
-function showRegisterPage() {
-  const root = $$("app-root");
-  if (root) {
-    root.destructor();
-  }
-
-  webix.ui({
-    id: "app-root",
-    css: "auth-page",
-    rows: [
-      {},
-      {
-        cols: [
-          {},
-          {
-            view: "form",
-            id: "register-form",
-            css: "auth-form",
-            width: 400,
-            elementsConfig: {
-              labelPosition: "top",
-            },
-            elements: [
-              {
-                template:
-                  "<h2 class='auth-title'>Create Account</h2><p class='auth-subtitle'>Join RetailHub today</p>",
-                height: 80,
-                borderless: true,
-              },
-              {
-                cols: [
-                  {
-                    view: "text",
-                    name: "first_name",
-                    label: "First Name",
-                    placeholder: "John",
-                    required: true,
-                  },
-                  {
-                    view: "text",
-                    name: "last_name",
-                    label: "Last Name",
-                    placeholder: "Doe",
-                    required: true,
-                  },
-                ],
-              },
-              {
-                view: "text",
-                name: "email",
-                label: "Email Address",
-                placeholder: "john.doe@example.com",
-                required: true,
-                validate: webix.rules.isEmail,
-                invalidMessage: "Enter a valid email",
-              },
-              {
-                view: "text",
-                type: "password",
-                name: "password",
-                label: "Password",
-                placeholder: "Minimum 8 characters",
-                required: true,
-                validate: function (value) {
-                  return value && value.length >= 8;
-                },
-                invalidMessage: "Password must be at least 8 characters",
-              },
-              {
-                view: "text",
-                type: "password",
-                name: "confirm_password",
-                label: "Confirm Password",
-                placeholder: "Repeat your password",
-                required: true,
-              },
-              {
-                view: "button",
-                value: "Create Account",
-                css: "webix_primary",
-                height: 45,
-                click: handleRegister,
-              },
-              {
-                template:
-                  "<div class='auth-link'>Already have an account? <a href='javascript:showLoginPage()'>Sign In</a></div>",
-                height: 40,
-                borderless: true,
-              },
-            ],
-          },
-          {},
-        ],
-      },
-      {},
-    ],
-  });
-}
-
-async function handleLogin() {
-  const form = $$("login-form");
-
-  if (!form.validate()) {
-    webix.message({ type: "error", text: "Please fill all required fields" });
-    return;
-  }
-
-  const values = form.getValues();
-
-  try {
-    await ApiService.login(values.email, values.password);
-    webix.message({ type: "success", text: "Login successful!" });
-    showMainApp();
-  } catch (error) {
-    const message = error.detail || "Invalid email or password";
-    webix.message({ type: "error", text: message });
-  }
-}
-
-async function handleRegister() {
-  const form = $$("register-form");
-
-  if (!form.validate()) {
-    webix.message({ type: "error", text: "Please fill all required fields" });
-    return;
-  }
-
-  const values = form.getValues();
-
-  if (values.password !== values.confirm_password) {
-    webix.message({ type: "error", text: "Passwords do not match" });
-    return;
-  }
-
-  try {
-    await ApiService.register({
-      email: values.email,
-      password: values.password,
-      first_name: values.first_name,
-      last_name: values.last_name,
-    });
-
-    webix.message({
-      type: "success",
-      text: "Account created! Please sign in.",
-    });
-    showLoginPage();
-  } catch (error) {
-    const message = error.email?.[0] || error.detail || "Registration failed";
-    webix.message({ type: "error", text: message });
-  }
-}
-
 function showMainApp() {
   const root = $$("app-root");
   if (root) {
     root.destructor();
   }
 
+  HeaderComponent = createHeaderComponent();
+  SidebarComponent = createSidebarComponent();
+
   const user = ApiService.getUser();
   if (user) {
-    HeaderComponent.cols[3].data = {
-      name: `${user.first_name} ${user.last_name}`,
-      role: user.membership_type === "premium" ? "Premium Member" : "Member",
+    HeaderComponent.cols[4].data = {
+      name: `${user.first_name}`,
+      role:
+        user.membership_type === "premium"
+          ? t(HeaderData.roles.premium)
+          : t(HeaderData.roles.member),
       avatar: `${user.first_name[0]}${user.last_name[0]}`.toUpperCase(),
     };
   }
@@ -257,13 +40,16 @@ function showMainApp() {
           {
             id: "main-content",
             css: "main-content-area",
+            ariaLabel: "Main content",
             rows: [
               {
                 view: "template",
                 id: "content-title",
                 type: "header",
                 css: "content-header",
-                template: "<h2 class='content-title'>Account Settings</h2>",
+                template: `<h2 class='content-title'>${t(
+                  SidebarData.sectionTitles.account
+                )}</h2>`,
                 height: 50,
               },
               {
@@ -271,7 +57,7 @@ function showMainApp() {
                 css: "content-body",
                 rows: [
                   {
-                    template: `<div class="content-placeholder"><p>Loading...</p></div>`,
+                    template: `<div class="content-placeholder" aria-live="polite"><p>Loading...</p></div>`,
                   },
                 ],
               },
@@ -339,13 +125,27 @@ function showSidebarOverlay() {
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.className = "sidebar-overlay";
-    overlay.addEventListener("click", function () {
-      toggleMobileSidebar();
-    });
+    overlay.setAttribute("role", "presentation");
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.addEventListener("click", toggleMobileSidebar);
     document.body.appendChild(overlay);
   }
   overlay.offsetHeight;
   overlay.classList.add("active");
+  document.addEventListener("keydown", handleSidebarEscapeKey);
+}
+
+function handleSidebarEscapeKey(event) {
+  if (event.key === "Escape") {
+    const sidebar = $$("main-sidebar");
+    if (sidebar) {
+      const sidebarNode = sidebar.getNode();
+      if (sidebarNode.classList.contains("mobile-visible")) {
+        toggleMobileSidebar();
+      }
+    }
+    document.removeEventListener("keydown", handleSidebarEscapeKey);
+  }
 }
 
 function hideSidebarOverlay() {
@@ -353,6 +153,7 @@ function hideSidebarOverlay() {
   if (overlay) {
     overlay.classList.remove("active");
   }
+  document.removeEventListener("keydown", handleSidebarEscapeKey);
 }
 
 function handleLogout() {

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
-from .models import UserPreferences, NotificationSettings, ThemeSettings
+from .models import UserPreferences, NotificationSettings, ThemeSettings, PrivacySettings
 
 User = get_user_model()
 
@@ -118,6 +118,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         UserPreferences.objects.create(user=user)
         NotificationSettings.objects.create(user=user)
         ThemeSettings.objects.create(user=user)
+        PrivacySettings.objects.create(user=user)
         return user
 
 
@@ -148,4 +149,18 @@ class ThemeSettingsSerializer(serializers.ModelSerializer):
             'font_family',
             'layout_density',
             'sidebar_collapsed',
+        ]
+
+
+class PrivacySettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PrivacySettings
+        fields = [
+            'profile_visibility',
+            'show_online_status',
+            'show_purchase_history',
+            'allow_recommendations',
+            'share_data_with_partners',
+            'allow_analytics',
+            'two_factor_enabled',
         ]

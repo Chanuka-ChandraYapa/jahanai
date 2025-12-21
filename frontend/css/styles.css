@@ -11,6 +11,11 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
+
+  /* Font families for different languages */
+  --font-default: "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+  --font-sinhala: "Noto Sans Sinhala", "Plus Jakarta Sans", sans-serif;
+  --font-tamil: "Noto Sans Tamil", "Plus Jakarta Sans", sans-serif;
 }
 
 @media (min-width: 1200px) {
@@ -71,9 +76,23 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  font-family: "Plus Jakarta Sans", "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-default);
   background: var(--surface);
   color: var(--text);
+}
+
+/* Sinhala language font support */
+html[lang="si"],
+html[lang="si"] body,
+html[lang="si"] .webix_view {
+  font-family: var(--font-sinhala);
+}
+
+/* Tamil language font support */
+html[lang="ta"],
+html[lang="ta"] body,
+html[lang="ta"] .webix_view {
+  font-family: var(--font-tamil);
 }
 
 .main-content-area {
@@ -140,4 +159,24 @@ body {
   font-weight: var(--weight-semibold);
   color: var(--surface);
   letter-spacing: 0.5px;
+}
+
+/* Skip link for keyboard/screen reader navigation */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--primary);
+  color: #fff;
+  padding: 8px 16px;
+  text-decoration: none;
+  z-index: 10000;
+  border-radius: 0 0 4px 0;
+  font-weight: var(--weight-medium);
+}
+
+.skip-link:focus {
+  top: 0;
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
 }

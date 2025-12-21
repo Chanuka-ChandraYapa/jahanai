@@ -12,8 +12,9 @@ from .serializers import (
     RegisterSerializer,
     NotificationSettingsSerializer,
     ThemeSettingsSerializer,
+    PrivacySettingsSerializer,
 )
-from .models import UserPreferences, NotificationSettings, ThemeSettings
+from .models import UserPreferences, NotificationSettings, ThemeSettings, PrivacySettings
 
 User = get_user_model()
 
@@ -124,6 +125,30 @@ class ThemeSettingsView(APIView):
             serializer.save()
             return Response({
                 'message': 'Theme settings updated successfully',
+                'settings': serializer.data
+            })
+        
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+class PrivacySettingsView(APIView):
+    permission_classes = [IsAuthenticated]
+    
+    def get(self, request):
+        user = request.user
+        settings, _ = PrivacySettings.objects.get_or_create(user=user)
+        serializer = PrivacySettingsSerializer(settings)
+        return Response(serializer.data)
+    
+    def put(self, request):
+        user = request.user
+        settings, _ = PrivacySettings.objects.get_or_create(user=user)
+        serializer = PrivacySettingsSerializer(settings, data=request.data, partial=True)
+        
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                'message': 'Privacy settings updated successfully',
                 'settings': serializer.data
             })
         

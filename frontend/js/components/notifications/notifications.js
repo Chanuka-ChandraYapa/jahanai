@@ -1,172 +1,185 @@
-const NotificationsSettingsComponent = {
-  rows: [
-    {
-      view: "scrollview",
-      scroll: "y",
-      body: {
-        view: "form",
-        id: "notifications-form",
-        css: "notifications-form",
-        paddingX: 50,
-        elementsConfig: {
-          labelPosition: "top",
+function createNotificationsSettingsComponent() {
+  return {
+    rows: [
+      {
+        view: "scrollview",
+        scroll: "y",
+        body: {
+          view: "form",
+          id: "notifications-form",
+          css: "notifications-form",
+          paddingX: 50,
+          elementsConfig: {
+            labelPosition: "top",
+          },
+          elements: [
+            {
+              template: t(NotificationsData.labels.emailNotifications),
+              type: "section",
+            },
+            {
+              view: "switch",
+              name: "emailEnabled",
+              label: t(NotificationsData.labels.emailNotifications),
+              value: 1,
+              ariaLabel: t(NotificationsData.labels.emailNotifications),
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "combo",
+                  name: "emailFrequency",
+                  label: t(NotificationsData.labels.frequency),
+                  value: "daily",
+                  options: tOptions(NotificationsData.frequencyOptions),
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.frequency),
+                },
+                {
+                  view: "combo",
+                  name: "emailAlertType",
+                  label: t(NotificationsData.labels.alertType),
+                  value: "all",
+                  options: tOptions(NotificationsData.alertTypeOptions),
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.alertType),
+                },
+              ],
+            },
+            {
+              template: t(NotificationsData.labels.pushNotifications),
+              type: "section",
+            },
+            {
+              view: "switch",
+              name: "pushEnabled",
+              label: t(NotificationsData.labels.pushNotifications),
+              value: 1,
+              ariaLabel: t(NotificationsData.labels.pushNotifications),
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "combo",
+                  name: "pushFrequency",
+                  label: t(NotificationsData.labels.frequency),
+                  value: "realtime",
+                  options: tOptions(NotificationsData.frequencyOptions),
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.frequency),
+                },
+                {
+                  view: "combo",
+                  name: "pushAlertType",
+                  label: t(NotificationsData.labels.alertType),
+                  value: "important",
+                  options: tOptions(NotificationsData.alertTypeOptions),
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.alertType),
+                },
+              ],
+            },
+            {
+              template: t(NotificationsData.labels.retailAlerts),
+              type: "section",
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "checkbox",
+                  name: "orderUpdates",
+                  labelRight: t(NotificationsData.labels.orderUpdates),
+                  value: 1,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.orderUpdates),
+                },
+                {
+                  view: "checkbox",
+                  name: "promotions",
+                  labelRight: t(NotificationsData.labels.promotions),
+                  value: 1,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.promotions),
+                },
+              ],
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "checkbox",
+                  name: "priceAlerts",
+                  labelRight: t(NotificationsData.labels.priceDropAlerts),
+                  value: 1,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.priceDropAlerts),
+                },
+                {
+                  view: "checkbox",
+                  name: "stockAlerts",
+                  labelRight: t(NotificationsData.labels.backInStock),
+                  value: 1,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.backInStock),
+                },
+              ],
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "checkbox",
+                  name: "loyaltyUpdates",
+                  labelRight: t(NotificationsData.labels.loyaltyPoints),
+                  value: 1,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.loyaltyPoints),
+                },
+                {
+                  view: "checkbox",
+                  name: "newArrivals",
+                  labelRight: t(NotificationsData.labels.newArrivals),
+                  value: 0,
+                  minWidth: 200,
+                  ariaLabel: t(NotificationsData.labels.newArrivals),
+                },
+              ],
+            },
+            {
+              margin: 20,
+              cols: [
+                {},
+                btn({
+                  label: t(NotificationsData.labels.reset),
+                  type: "outlined",
+                  width: 100,
+                  click: function () {
+                    const form = $$("notifications-form");
+                    if (form) {
+                      form.clear();
+                      loadNotificationsData();
+                    }
+                  },
+                }),
+                btn({
+                  label: t(NotificationsData.labels.save),
+                  width: 140,
+                  click: saveNotificationsSettings,
+                }),
+              ],
+            },
+          ],
         },
-        elements: [
-          {
-            template: "Email Notifications",
-            type: "section",
-          },
-          {
-            view: "switch",
-            name: "emailEnabled",
-            label: "Enable Email Notifications",
-            value: 1,
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "combo",
-                name: "emailFrequency",
-                label: "Email Frequency",
-                value: "daily",
-                options: NotificationsData.frequencyOptions,
-                minWidth: 200,
-              },
-              {
-                view: "combo",
-                name: "emailAlertType",
-                label: "Alert Type",
-                value: "all",
-                options: NotificationsData.alertTypeOptions,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            template: "Push Notifications",
-            type: "section",
-          },
-          {
-            view: "switch",
-            name: "pushEnabled",
-            label: "Enable Push Notifications",
-            value: 1,
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "combo",
-                name: "pushFrequency",
-                label: "Push Frequency",
-                value: "realtime",
-                options: NotificationsData.frequencyOptions,
-                minWidth: 200,
-              },
-              {
-                view: "combo",
-                name: "pushAlertType",
-                label: "Alert Type",
-                value: "important",
-                options: NotificationsData.alertTypeOptions,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            template: "Retail Alerts",
-            type: "section",
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "checkbox",
-                name: "orderUpdates",
-                labelRight: "Order Status Updates",
-                value: 1,
-                minWidth: 200,
-              },
-              {
-                view: "checkbox",
-                name: "promotions",
-                labelRight: "Promotions & Deals",
-                value: 1,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "checkbox",
-                name: "priceAlerts",
-                labelRight: "Price Drop Alerts",
-                value: 1,
-                minWidth: 200,
-              },
-              {
-                view: "checkbox",
-                name: "stockAlerts",
-                labelRight: "Back in Stock Alerts",
-                value: 1,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "checkbox",
-                name: "loyaltyUpdates",
-                labelRight: "Loyalty Points & Rewards",
-                value: 1,
-                minWidth: 200,
-              },
-              {
-                view: "checkbox",
-                name: "newArrivals",
-                labelRight: "New Arrivals in Favorites",
-                value: 0,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            margin: 20,
-            cols: [
-              {},
-              {
-                view: "button",
-                value: "Reset",
-                width: 100,
-                click: function () {
-                  const form = $$("notifications-form");
-                  if (form) {
-                    form.clear();
-                    loadNotificationsData();
-                  }
-                },
-              },
-              {
-                view: "button",
-                value: "Save Changes",
-                css: "webix_primary",
-                width: 140,
-                click: function () {
-                  saveNotificationsSettings();
-                },
-              },
-            ],
-          },
-        ],
       },
-    },
-  ],
-};
+    ],
+  };
+}
+
+// Keep for backward compatibility
+const NotificationsSettingsComponent = createNotificationsSettingsComponent();
 
 async function loadNotificationsData() {
   const form = $$("notifications-form");
@@ -193,7 +206,7 @@ async function loadNotificationsData() {
     console.error("Error loading notifications data:", error);
     webix.message({
       type: "error",
-      text: NotificationsData.messages.loadError,
+      text: t(NotificationsData.messages.loadError),
     });
   }
 }
@@ -205,7 +218,7 @@ async function saveNotificationsSettings() {
   if (!form.validate()) {
     webix.message({
       type: "error",
-      text: NotificationsData.messages.formError,
+      text: t(NotificationsData.messages.formError),
     });
     return;
   }
@@ -232,14 +245,21 @@ async function saveNotificationsSettings() {
 
     webix.message({
       type: "success",
-      text: NotificationsData.messages.saveSuccess,
+      text: t(NotificationsData.messages.saveSuccess),
     });
   } catch (error) {
     console.error("Error saving notifications data:", error);
-    const message = error.detail || NotificationsData.messages.saveError;
+    const message = error.detail || t(NotificationsData.messages.saveError);
     webix.message({
       type: "error",
       text: message,
     });
   }
 }
+
+if (typeof module !== "undefined")
+  module.exports = {
+    createNotificationsSettingsComponent,
+    loadNotificationsData,
+    saveNotificationsSettings,
+  };

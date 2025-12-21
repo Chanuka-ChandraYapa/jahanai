@@ -1,30 +1,36 @@
-const SidebarComponent = {
-  view: "sidebar",
-  id: "main-sidebar",
-  width: 220,
-  collapsed: false,
-  data: SidebarData.menuItems,
-  on: {
-    onAfterSelect: function (id) {
-      handleSectionChange(id);
-      if (window.innerWidth <= 425) {
+function createSidebarComponent() {
+  return {
+    view: "sidebar",
+    id: "main-sidebar",
+    width: 220,
+    collapsed: false,
+    ariaLabel: "Main navigation",
+    data: tOptions(SidebarData.menuItems),
+    on: {
+      onAfterSelect: function (id) {
+        handleSectionChange(id);
+        if (window.innerWidth <= 425) {
+          const sidebar = this;
+          const sidebarNode = sidebar.getNode();
+          sidebarNode.classList.remove("mobile-visible");
+          hideSidebarOverlay();
+          setTimeout(() => {
+            sidebar.collapse();
+          }, 300);
+        }
+      },
+      onAfterRender: function () {
         const sidebar = this;
-        const sidebarNode = sidebar.getNode();
-        sidebarNode.classList.remove("mobile-visible");
-        hideSidebarOverlay();
-        setTimeout(() => {
-          sidebar.collapse();
-        }, 300);
-      }
+        webix.delay(function () {
+          sidebar.select("account");
+        });
+      },
     },
-    onAfterRender: function () {
-      const sidebar = this;
-      webix.delay(function () {
-        sidebar.select("account");
-      });
-    },
-  },
-};
+  };
+}
+
+// Keep SidebarComponent for backward compatibility
+let SidebarComponent = createSidebarComponent();
 
 function handleSectionChange(sectionId) {
   const title = SidebarData.sectionTitles[sectionId];
@@ -32,7 +38,7 @@ function handleSectionChange(sectionId) {
 
   const contentTitle = $$("content-title");
   if (contentTitle) {
-    contentTitle.setHTML(`<h2>${title}</h2>`);
+    contentTitle.setHTML(`<h2>${t(title)}</h2>`);
   }
 
   const contentBody = $$("content-body");
@@ -53,20 +59,29 @@ function handleSectionChange(sectionId) {
     webix.delay(loadNotificationsData);
   } else if (sectionId === "theme") {
     webix.delay(loadThemeData);
+  } else if (sectionId === "privacy") {
+    webix.delay(loadPrivacyData);
   }
 }
 
 function getComponentForSection(sectionId) {
   switch (sectionId) {
     case "account":
-      return AccountSettingsComponent;
+      return createAccountSettingsComponent();
     case "notifications":
-      return NotificationsSettingsComponent;
+      return createNotificationsSettingsComponent();
     case "theme":
-      return ThemeSettingsComponent;
+      return createThemeSettingsComponent();
+    case "privacy":
+      return createPrivacySettingsComponent();
     default:
       return {
-        template: `<div class="content-placeholder"><p>${SidebarData.sectionTitles[sectionId]} - Coming soon</p></div>`,
+        template: `<div class="content-placeholder"><p>${t(
+          SidebarData.sectionTitles[sectionId]
+        )} - Coming soon</p></div>`,
       };
   }
 }
+
+if (typeof module !== "undefined")
+  module.exports = { createSidebarComponent, getComponentForSection };

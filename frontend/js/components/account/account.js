@@ -1,182 +1,202 @@
-const AccountSettingsComponent = {
-  rows: [
-    {
-      view: "scrollview",
-      scroll: "y",
-      body: {
-        view: "form",
-        id: "account-form",
-        css: "account-form",
-        paddingX: 50,
-        elementsConfig: {
-          labelPosition: "top",
+function createAccountSettingsComponent() {
+  return {
+    rows: [
+      {
+        view: "scrollview",
+        scroll: "y",
+        body: {
+          view: "form",
+          id: "account-form",
+          css: "account-form",
+          paddingX: 50,
+          elementsConfig: {
+            labelPosition: "top",
+          },
+          elements: [
+            {
+              template: t(AccountData.labels.personalInfo),
+              type: "section",
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "text",
+                  name: "firstName",
+                  label: t(AccountData.labels.firstName),
+                  placeholder: t(AccountData.placeholders.firstName),
+                  required: true,
+                  invalidMessage: t(
+                    AccountData.validationMessages.firstNameRequired
+                  ),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.firstName),
+                },
+                {
+                  view: "text",
+                  name: "lastName",
+                  label: t(AccountData.labels.lastName),
+                  placeholder: t(AccountData.placeholders.lastName),
+                  required: true,
+                  invalidMessage: t(
+                    AccountData.validationMessages.lastNameRequired
+                  ),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.lastName),
+                },
+              ],
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "text",
+                  name: "email",
+                  label: t(AccountData.labels.email),
+                  placeholder: t(AccountData.placeholders.email),
+                  required: true,
+                  validate: webix.rules.isEmail,
+                  invalidMessage: t(
+                    AccountData.validationMessages.invalidEmail
+                  ),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.email),
+                },
+                {
+                  view: "text",
+                  name: "phone",
+                  label: t(AccountData.labels.phone),
+                  placeholder: t(AccountData.placeholders.phone),
+                  validate: function (value) {
+                    return !value || /^[\d\s\-+()]{10,}$/.test(value);
+                  },
+                  invalidMessage: t(
+                    AccountData.validationMessages.invalidPhone
+                  ),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.phone),
+                },
+              ],
+            },
+            {
+              template: t(AccountData.labels.shoppingPrefs),
+              type: "section",
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "combo",
+                  name: "preferredStore",
+                  label: t(AccountData.labels.preferredStore),
+                  placeholder: t(AccountData.placeholders.preferredStore),
+                  options: tOptions(AccountData.storeOptions),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.preferredStore),
+                },
+                {
+                  view: "combo",
+                  name: "preferredCategory",
+                  label: t(AccountData.labels.preferredCategory),
+                  placeholder: t(AccountData.placeholders.preferredCategory),
+                  options: tOptions(AccountData.categoryOptions),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.preferredCategory),
+                },
+              ],
+            },
+            {
+              template: t(AccountData.labels.deliveryPrefs),
+              type: "section",
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "combo",
+                  name: "deliveryMethod",
+                  label: t(AccountData.labels.preferredDelivery),
+                  value: "home",
+                  options: tOptions(AccountData.deliveryMethodOptions),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.preferredDelivery),
+                },
+                {
+                  view: "combo",
+                  name: "deliveryTime",
+                  label: t(AccountData.labels.preferredTimeSlot),
+                  value: "anytime",
+                  options: tOptions(AccountData.deliveryTimeOptions),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.preferredTimeSlot),
+                },
+              ],
+            },
+            {
+              template: t(AccountData.labels.security),
+              type: "section",
+            },
+            {
+              view: "flexlayout",
+              cols: [
+                {
+                  view: "text",
+                  type: "password",
+                  name: "currentPassword",
+                  label: t(AccountData.labels.currentPassword),
+                  placeholder: t(AccountData.placeholders.currentPassword),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.currentPassword),
+                },
+                {
+                  view: "text",
+                  type: "password",
+                  name: "newPassword",
+                  label: t(AccountData.labels.newPassword),
+                  placeholder: t(AccountData.placeholders.newPassword),
+                  validate: function (value) {
+                    if (!value) return true;
+                    return value.length >= 8;
+                  },
+                  invalidMessage: t(
+                    AccountData.validationMessages.passwordLength
+                  ),
+                  minWidth: 200,
+                  ariaLabel: t(AccountData.labels.newPassword),
+                },
+              ],
+            },
+            {
+              margin: 20,
+              cols: [
+                {},
+                btn({
+                  label: t(AccountData.labels.reset),
+                  type: "outlined",
+                  width: 100,
+                  click: function () {
+                    const form = $$("account-form");
+                    if (form) {
+                      form.clear();
+                      loadAccountData();
+                    }
+                  },
+                }),
+                btn({
+                  label: t(AccountData.labels.save),
+                  width: 140,
+                  click: saveAccountSettings,
+                }),
+              ],
+            },
+          ],
         },
-        elements: [
-          {
-            template: "Personal Information",
-            type: "section",
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "text",
-                name: "firstName",
-                label: "First Name",
-                placeholder: "Enter your first name",
-                required: true,
-                invalidMessage: "First name is required",
-                minWidth: 200,
-              },
-              {
-                view: "text",
-                name: "lastName",
-                label: "Last Name",
-                placeholder: "Enter your last name",
-                required: true,
-                invalidMessage: "Last name is required",
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "text",
-                name: "email",
-                label: "Email Address",
-                placeholder: "your.email@example.com",
-                required: true,
-                validate: webix.rules.isEmail,
-                invalidMessage: "Enter a valid email address",
-                minWidth: 200,
-              },
-              {
-                view: "text",
-                name: "phone",
-                label: "Phone Number",
-                placeholder: "For order updates",
-                validate: function (value) {
-                  return !value || /^[\d\s\-+()]{10,}$/.test(value);
-                },
-                invalidMessage: "Enter a valid phone number",
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            template: "Shopping Preferences",
-            type: "section",
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "combo",
-                name: "preferredStore",
-                label: "Preferred Store",
-                placeholder: "For in-store pickup",
-                options: AccountData.storeOptions,
-                minWidth: 200,
-              },
-              {
-                view: "combo",
-                name: "preferredCategory",
-                label: "Favorite Category",
-                placeholder: "For personalized offers",
-                options: AccountData.categoryOptions,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            template: "Delivery Preferences",
-            type: "section",
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "combo",
-                name: "deliveryMethod",
-                label: "Preferred Delivery",
-                value: "home",
-                options: AccountData.deliveryMethodOptions,
-                minWidth: 200,
-              },
-              {
-                view: "combo",
-                name: "deliveryTime",
-                label: "Preferred Time Slot",
-                value: "anytime",
-                options: AccountData.deliveryTimeOptions,
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            template: "Security",
-            type: "section",
-          },
-          {
-            view: "flexlayout",
-            cols: [
-              {
-                view: "text",
-                type: "password",
-                name: "currentPassword",
-                label: "Current Password",
-                placeholder: "Enter to change password",
-                minWidth: 200,
-              },
-              {
-                view: "text",
-                type: "password",
-                name: "newPassword",
-                label: "New Password",
-                placeholder: "Leave blank to keep current",
-                validate: function (value) {
-                  if (!value) return true;
-                  return value.length >= 8;
-                },
-                invalidMessage: "Password must be at least 8 characters",
-                minWidth: 200,
-              },
-            ],
-          },
-          {
-            margin: 20,
-            cols: [
-              {},
-              {
-                view: "button",
-                value: "Reset",
-                width: 100,
-                click: function () {
-                  const form = $$("account-form");
-                  if (form) {
-                    form.clear();
-                    loadAccountData();
-                  }
-                },
-              },
-              {
-                view: "button",
-                value: "Save Changes",
-                css: "webix_primary",
-                width: 140,
-                click: function () {
-                  saveAccountSettings();
-                },
-              },
-            ],
-          },
-        ],
       },
-    },
-  ],
-};
+    ],
+  };
+}
+
+const AccountSettingsComponent = createAccountSettingsComponent();
 
 async function loadAccountData() {
   const form = $$("account-form");
@@ -199,7 +219,7 @@ async function loadAccountData() {
     console.error("Error loading account data:", error);
     webix.message({
       type: "error",
-      text: AccountData.messages.loadError,
+      text: t(AccountData.messages.loadError),
     });
   }
 }
@@ -211,7 +231,7 @@ async function saveAccountSettings() {
   if (!form.validate()) {
     webix.message({
       type: "error",
-      text: AccountData.messages.formError,
+      text: t(AccountData.messages.formError),
     });
     return;
   }
@@ -221,7 +241,7 @@ async function saveAccountSettings() {
   if (values.newPassword && !values.currentPassword) {
     webix.message({
       type: "error",
-      text: AccountData.messages.passwordRequired,
+      text: t(AccountData.messages.passwordRequired),
     });
     return;
   }
@@ -249,7 +269,7 @@ async function saveAccountSettings() {
 
     webix.message({
       type: "success",
-      text: AccountData.messages.saveSuccess,
+      text: t(AccountData.messages.saveSuccess),
     });
   } catch (error) {
     console.error("Error saving account data:", error);
@@ -257,10 +277,17 @@ async function saveAccountSettings() {
       error.current_password?.[0] ||
       error.new_password?.[0] ||
       error.detail ||
-      AccountData.messages.saveError;
+      t(AccountData.messages.saveError);
     webix.message({
       type: "error",
       text: message,
     });
   }
 }
+
+if (typeof module !== "undefined")
+  module.exports = {
+    createAccountSettingsComponent,
+    loadAccountData,
+    saveAccountSettings,
+  };

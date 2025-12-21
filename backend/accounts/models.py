@@ -163,3 +163,34 @@ class ThemeSettings(models.Model):
 
     def __str__(self):
         return f"Theme settings for {self.user}"
+
+
+class PrivacySettings(models.Model):
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name='privacy_settings'
+    )
+    profile_visibility = models.CharField(
+        max_length=20,
+        choices=[
+            ('public', 'Public'),
+            ('private', 'Private'),
+            ('contacts', 'Contacts Only'),
+        ],
+        default='private'
+    )
+    show_online_status = models.BooleanField(default=True)
+    show_purchase_history = models.BooleanField(default=False)
+    allow_recommendations = models.BooleanField(default=True)
+    share_data_with_partners = models.BooleanField(default=False)
+    allow_analytics = models.BooleanField(default=True)
+    two_factor_enabled = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "Privacy settings"
+
+    def __str__(self):
+        return f"Privacy settings for {self.user}"
